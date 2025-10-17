@@ -11,7 +11,7 @@ I’m a **Software Engineer and AI Researcher** passionate about building **clou
 My expertise spans **backend development (Java/Spring Boot, Python/FastAPI)**, **streaming data systems (Kafka, Flink)**, **cloud orchestration (AWS, Kubernetes)**, and **ML deployment (Ray Serve, Hugging Face, LLMs)**.
 
 🎓 **Master’s in Information Science (Machine Learning Focus)** — *University of Arizona (GPA 3.9/4.0)*  
-💼 Former **Software Developer at BISAG-N (Govt. of India)** — 50K+ daily active users served  
+💼 Former **Software Developer at BISAG-N — 50K+ daily active users served  
 📍 Tucson, Arizona, USA  
 📫 **Contact:** siddheshwar.negi@gmail.com  
 
