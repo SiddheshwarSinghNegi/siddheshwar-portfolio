@@ -1,0 +1,557 @@
+# Build an updated, recruiter-optimized portfolio project per the user's new specs.
+# Creates a fresh React + Vite + TypeScript + Tailwind site and zips it.
+
+import os, shutil, json, zipfile, textwrap
+
+project_name = "ssn-portfolio-site-v2"
+base_dir = f"/mnt/data/{project_name}"
+public_dir = os.path.join(base_dir, "public")
+assets_dir = os.path.join(public_dir, "assets")
+src_dir = os.path.join(base_dir, "src")
+os.makedirs(assets_dir, exist_ok=True)
+os.makedirs(src_dir, exist_ok=True)
+
+# Copy the uploaded resume and profile image into the project with requested filenames/paths.
+resume_src = "/mnt/data/Siddheshwar Singh Negi Resume (NEW).pdf"
+resume_dst = os.path.join(assets_dir, "Siddheshwar_Singh_Negi_Resume.pdf")
+if os.path.exists(resume_src):
+    shutil.copy(resume_src, resume_dst)
+
+img_src = "/mnt/data/IMG_1883.JPG"
+img_dst = os.path.join(public_dir, "IMG_1883.JPG")
+if os.path.exists(img_src):
+    shutil.copy(img_src, img_dst)
+
+# package.json
+package_json = {
+  "name": "ssn-portfolio",
+  "private": True,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lucide-react": "^0.450.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.13",
+    "typescript": "^5.6.2",
+    "vite": "^5.4.8"
+  }
+}
+with open(os.path.join(base_dir, "package.json"), "w") as f:
+    json.dump(package_json, f, indent=2)
+
+# tsconfig.json
+tsconfig = {
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": True,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": True,
+    "moduleResolution": "bundler",
+    "resolveJsonModule": True,
+    "isolatedModules": True,
+    "noEmit": True,
+    "jsx": "react-jsx",
+    "strict": True
+  },
+  "include": ["src"]
+}
+with open(os.path.join(base_dir, "tsconfig.json"), "w") as f:
+    json.dump(tsconfig, f, indent=2)
+
+# vite.config.ts
+with open(os.path.join(base_dir, "vite.config.ts"), "w") as f:
+    f.write("""\
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+})
+""")
+
+# tailwind & postcss config
+with open(os.path.join(base_dir, "tailwind.config.js"), "w") as f:
+    f.write("""\
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+}
+""")
+
+with open(os.path.join(base_dir, "postcss.config.js"), "w") as f:
+    f.write("""\
+export default {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+}
+""")
+
+# index.html
+with open(os.path.join(base_dir, "index.html"), "w") as f:
+    f.write("""\
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Siddheshwar Singh Negi - Software Engineer & AI Researcher. Building scalable, intelligent systems." />
+    <title>Siddheshwar Singh Negi — Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-[#0B0F1A]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+""")
+
+# index.css
+with open(os.path.join(src_dir, "index.css"), "w") as f:
+    f.write("""\
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #0B0F1A;
+  --ink-2: #0F1226;
+  --text: #E8ECF1;
+  --muted: #A7B0C0;
+  --indigo: #7B5CFF;
+  --cyan: #00D4FF;
+  --magenta: #FF57B6;
+}
+
+* { scroll-behavior: smooth; }
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Helvetica Neue";
+  color: var(--text);
+}
+
+.gradient-surface {
+  background: radial-gradient(1200px 600px at 10% 10%, rgba(123,92,255,0.15), transparent),
+              radial-gradient(1200px 600px at 90% 30%, rgba(0,212,255,0.12), transparent);
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient 6s ease infinite;
+}
+@keyframes gradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+""")
+
+# main.tsx
+with open(os.path.join(src_dir, "main.tsx"), "w") as f:
+    f.write("""\
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App'
+
+createRoot(document.getElementById('root')!).render(<App />)
+""")
+
+# constants/data.ts
+os.makedirs(os.path.join(src_dir, "constants"), exist_ok=True)
+with open(os.path.join(src_dir, "constants", "data.ts"), "w") as f:
+    f.write("""\
+export const CONTACT_INFO = {
+  name: 'Siddheshwar Singh Negi',
+  title: 'Software Engineer • AI Researcher',
+  email: 'siddheshwar.negi@gmail.com',
+  phone: '+1-520-609-8412',
+  linkedin: 'https://www.linkedin.com/in/siddheshwar-singh-negi-646aba265',
+  github: 'https://github.com/SiddheshwarSinghNegi',
+  githubRepos: 'https://github.com/SiddheshwarSinghNegi?tab=repositories',
+  resume: '/assets/Siddheshwar_Singh_Negi_Resume.pdf',
+  profileImage: '/IMG_1883.JPG',
+}
+""")
+
+# App.tsx
+with open(os.path.join(src_dir, "App.tsx"), "w") as f:
+    f.write("""\
+import React from 'react'
+import { Portfolio } from './Portfolio'
+
+export default function App() {
+  return <Portfolio />
+}
+""")
+
+# Portfolio.tsx with all requested content updates
+portfolio_tsx = """\
+import React, { useEffect, useState } from 'react'
+import { Github, Linkedin, Mail, FileDown, Menu, X, Briefcase, Shield, Zap, Clock, TrendingUp, Rocket, DollarSign, Code, Database, Cloud, Lock, Cpu, Network, Activity } from 'lucide-react'
+import { CONTACT_INFO } from './constants/data'
+
+const METRICS = [
+  '10M+ daily events processed',
+  '99.9%+ uptime on production services',
+  '< 50 ms inference for real-time AI',
+  '1M+ events/day Kafka microservices',
+]
+
+const NAV = ['home','about','experience','projects','skills','achievements','contact']
+
+export const Portfolio: React.FC = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [currentMetric, setCurrentMetric] = useState(0)
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 50)
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  useEffect(() => {
+    const id = setInterval(() => setCurrentMetric((p) => (p + 1) % METRICS.length), 2600)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    <div className="min-h-screen bg-[#0B0F1A] text-[#E8ECF1] gradient-surface">
+      {/* Nav */}
+      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-[#0B0F1A]/95 backdrop-blur-md shadow-lg border-b border-[#7B5CFF]/20' : 'bg-transparent'}`}>
+        <div className="container mx-auto px-6">
+          <div className="flex items-center justify-between h-20">
+            <a href="#home" className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#7B5CFF] to-[#00D4FF]">SSN</a>
+            <div className="hidden lg:flex items-center gap-8">
+              {NAV.map(id => (
+                <a key={id} href={`#${id}`} className="text-[#A7B0C0] hover:text-[#00D4FF] transition-colors capitalize">{id}</a>
+              ))}
+              <a href={CONTACT_INFO.resume} className="px-4 py-2 bg-gradient-to-r from-[#7B5CFF] to-[#00D4FF] text-white rounded-lg hover:scale-105 transition-transform">Resume</a>
+            </div>
+            <button aria-label="menu" onClick={() => setIsMenuOpen(!isMenuOpen)} className="lg:hidden">{isMenuOpen ? <X size={28}/> : <Menu size={28}/>}</button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile menu */}
+      {isMenuOpen && (
+        <div className="lg:hidden fixed top-20 left-0 right-0 bg-[#0B0F1A]/95 border-b border-[#7B5CFF]/20">
+          <div className="container mx-auto px-6 py-4 grid gap-2">
+            {NAV.map(id => (
+              <a key={id} onClick={() => setIsMenuOpen(false)} href={`#${id}`} className="py-2 text-[#A7B0C0] hover:text-[#00D4FF] transition-colors capitalize">{id}</a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Hero */}
+      <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0B0F1A] via-[#0F1226] to-[#0B0F1A]" />
+        <div className="absolute inset-0 overflow-hidden opacity-30">
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#7B5CFF] rounded-full blur-[120px] animate-pulse" />
+          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#00D4FF] rounded-full blur-[120px] animate-pulse" />
+        </div>
+        <div className="container mx-auto px-6 relative z-10">
+          <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+            <div className="space-y-8">
+              <div className="space-y-4">
+                <span className="text-[#00D4FF] text-sm font-medium tracking-wider uppercase">{CONTACT_INFO.title}</span>
+                <h1 className="text-5xl md:text-7xl font-bold font-['Space Grotesk']">
+                  <span className="text-[#E8ECF1]">Siddheshwar</span><br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7B5CFF] to-[#00D4FF]">Singh Negi</span>
+                </h1>
+                <p className="text-xl text-[#A7B0C0]">I build scalable, secure, and intelligent systems—cloud-native microservices, real-time analytics, and production ML.</p>
+                <div className="flex items-center gap-3 h-8">
+                  <div className="w-2 h-2 bg-[#00D4FF] rounded-full animate-pulse" />
+                  <p className="text-[#00D4FF] font-medium">{METRICS[currentMetric]}</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-4">
+                <a href={CONTACT_INFO.resume} className="px-6 py-3 bg-gradient-to-r from-[#7B5CFF] to-[#00D4FF] text-white rounded-xl hover:scale-105 transition-transform flex items-center gap-2">
+                  <FileDown size={20}/> Download Resume
+                </a>
+                <a href={CONTACT_INFO.github} target="_blank" rel="noopener noreferrer" className="px-6 py-3 border-2 border-[#7B5CFF] text-[#7B5CFF] rounded-xl hover:bg-[#7B5CFF]/10 transition-colors flex items-center gap-2">
+                  <Github size={20}/> GitHub
+                </a>
+                <a href={CONTACT_INFO.linkedin} target="_blank" rel="noopener noreferrer" className="px-6 py-3 border-2 border-[#00D4FF] text-[#00D4FF] rounded-xl hover:bg-[#00D4FF]/10 transition-colors flex items-center gap-2">
+                  <Linkedin size={20}/> LinkedIn
+                </a>
+              </div>
+              <p className="text-sm text-[#A7B0C0]">Open to Software Engineer roles (Backend, Full-Stack, AI-integrated).</p>
+            </div>
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#7B5CFF] to-[#00D4FF] rounded-3xl blur-2xl opacity-40" />
+              <img src={CONTACT_INFO.profileImage} alt="Siddheshwar Singh Negi" className="relative rounded-3xl border-4 border-[#7B5CFF]/30 shadow-2xl w-72 md:w-80" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* About */}
+      <section id="about" className="py-24 bg-gradient-to-b from-[#0B0F1A] to-[#0F1226]">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#7B5CFF] to-[#00D4FF] text-center mb-16">About Me</h2>
+          <div className="max-w-5xl mx-auto bg-[#0F1226]/80 backdrop-blur-sm border border-[#7B5CFF]/20 rounded-2xl p-8">
+            <div className="space-y-6 text-[#A7B0C0] leading-relaxed text-lg">
+              <p>I’m a <span className="text-[#00D4FF] font-semibold">Software Engineer & AI Researcher</span> obsessed with building <em>scalable, reliable, and intelligent</em> systems. My focus is backend engineering (Java/Spring Boot and Python/FastAPI), event-driven architectures (Kafka/Flink), container orchestration (Docker/Kubernetes), and cloud platforms (AWS). I specialize in taking LLMs and classical ML from notebooks to <span className="text-[#E8ECF1] font-semibold">production</span> — shipping low-latency APIs, real-time analytics, and resilient microservices.</p>
+              <p>At the University of Arizona, I work as a <span className="text-[#7B5CFF] font-semibold">Researcher</span> operationalizing NLP/LLM research with FastAPI, Ray Serve, Kafka, and MLflow/W&B. Previously at BISAG-N, I delivered Spring Boot + React features to 50K+ DAU, engineered Kafka streams processing 1M+ events/day, and drove security hardening (OAuth2/JWT/RBAC). Across teams, I emphasize clean architecture, observability, and measurable user impact.</p>
+              <p>I care about performance, correctness, and developer experience. I profile, benchmark, and cache aggressively; I write ADRs and runbooks; I practice CI/CD, canary releases, and IaC; and I mentor peers on cloud-native best practices. My north star: <span className="text-[#00D4FF] font-semibold">build systems that work at scale and make users’ lives better</span>.</p>
+              <div>
+                <h3 className="text-xl font-bold text-[#E8ECF1] mb-3">Values & Principles</h3>
+                <ul className="grid sm:grid-cols-2 gap-2">
+                  {['Reliability first','Security by design','Performance & profiling','Developer experience','Reproducible ML','Measured outcomes'].map(v => (
+                    <li key={v} className="flex items-center gap-2"><span className="w-2 h-2 bg-[#00D4FF] rounded-full" /> <span>{v}</span></li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Experience */}
+      <section id="experience" className="py-24 bg-[#0B0F1A]">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#7B5CFF] to-[#00D4FF] text-center mb-16">Experience</h2>
+
+          <div className="max-w-5xl mx-auto space-y-8">
+            {/* Researcher */}
+            <div className="bg-[#0F1226]/80 backdrop-blur-sm border border-[#7B5CFF]/20 rounded-2xl p-8">
+              <div className="flex justify-between items-start mb-6">
+                <div>
+                  <h3 className="text-2xl font-bold text-[#E8ECF1] flex items-center gap-3"><Briefcase className="w-6 h-6 text-[#7B5CFF]" />Researcher</h3>
+                  <p className="text-xl text-[#00D4FF] font-semibold mt-2">University of Arizona</p>
+                </div>
+                <div className="text-right text-[#A7B0C0]">
+                  <p>Present</p>
+                  <p>Tucson, AZ</p>
+                </div>
+              </div>
+              <ul className="space-y-3 text-[#A7B0C0]">
+                <li>• Architected and validated a scalable humor/joke comment detection system on YouTube data with 150K+ samples; fine-tuned BERT & DeBERTa-v3 with class-imbalance handling to achieve 85–90% F1 and benchmarked against GPT-4 zero-shot baselines for robustness.</li>
+                <li>• Designed and implemented a next-gen, context-aware multimodal pipeline by combining comment text, video captions, reply-thread context, and timestamps, leveraging LoRA-tuned LLMs (LLaMA-3, Mistral) + Hugging Face PEFT to enhance sarcasm/irony detection by an estimated additional 5–8% F1.</li>
+                <li>• Deployed and tested a streaming, cloud-ready analytics platform using Kafka, Flink, FastAPI, Ray Serve, Prometheus/Grafana, and MLflow/W&B, enabling live evaluation, bias/fairness audits, and sub-50 ms inference latency for production deployment.</li>
+                <li>• Engineered scalable data processing pipelines using Hive and Spark to improve data availability for model training and analytics, aligning with best practices in designing and implementing robust data solutions.</li>
+                <li>• Mentored junior researchers in NLP fine-tuning, cloud-native deployment, and data-driven evaluation while refining development processes and automation strategies to accelerate onboarding and boost team productivity.</li>
+              </ul>
+            </div>
+
+            {/* BISAG-N */}
+            <div className="bg-[#0F1226]/80 backdrop-blur-sm border border-[#7B5CFF]/20 rounded-2xl p-8">
+              <div className="flex justify-between items-start mb-6">
+                <div>
+                  <h3 className="text-2xl font-bold text-[#E8ECF1] flex items-center gap-3"><Briefcase className="w-6 h-6 text-[#7B5CFF]" />Software Developer</h3>
+                  <p className="text-xl text-[#00D4FF] font-semibold mt-2">BISAG-N (Govt. of India)</p>
+                </div>
+                <div className="text-right text-[#A7B0C0]">
+                  <p>July 2021 — July 2024</p>
+                  <p>Gandhinagar, India</p>
+                </div>
+              </div>
+              <ul className="space-y-3 text-[#A7B0C0]">
+                <li>• Architected and deployed Java full-stack applications with Spring Boot, Hibernate, PostgreSQL, and React, serving 50K+ daily active users with 99.9% uptime while improving code maintainability by 40% through clean architecture and design patterns.</li>
+                <li>• Developed and integrated Python-based RESTful APIs (FastAPI/Flask) alongside Java Spring Boot microservices, reducing feature rollout time by 30% and showcasing strong object-oriented programming capabilities.</li>
+                <li>• Engineered and tested real-time event-driven microservices with Apache Kafka on AWS (EC2, RDS, S3), processing 1M+ events/day, reducing latency by 35% and increasing throughput by 25% to support large-scale data ingestion.</li>
+                <li>• Optimized and automated cloud-native pipelines containerized with Docker and Kubernetes, implementing CI/CD with GitHub Actions and AWS CloudWatch to deliver 50% faster deployments and achieve 30% infrastructure cost savings.</li>
+                <li>• Implemented robust enterprise-grade security measures using Spring Security, OAuth2, JWT, RBAC, and AWS Identity integrations, reducing vulnerabilities by 60% in penetration tests and ensuring adherence to OWASP standards.</li>
+                <li>• Implemented automated testing pipelines using JUnit and PyTest, improving release reliability and reducing bugs by 25%.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Projects */}
+      <section id="projects" className="py-24 bg-[#0F1226]">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#7B5CFF] to-[#00D4FF] text-center mb-16">Featured Projects</h2>
+          <div className="max-w-6xl mx-auto space-y-8">
+            {[
+              {
+                title: 'AI-Driven Predictive Insights Platform',
+                stack: ['AWS EKS','SageMaker','Lambda','DynamoDB','React','Python','Docker/Kubernetes'],
+                bullets: [
+                  'Developed a cloud-native platform on AWS with a React dashboard for real-time analytics, handling millions of events/day.',
+                  'Deployed SageMaker models for predictive tasks, boosting performance by 40% and accuracy by 25%.',
+                  'Ensured 99.95% uptime with advanced DevOps and CI/CD automation.'
+                ],
+                url: 'https://github.com/SiddheshwarSinghNegi/-AI-Driven-Predictive-Insights-Platform',
+              },
+              {
+                title: 'Next-Gen Intelligent E-Commerce Platform',
+                stack: ['Java','Spring Boot','Kafka','GraphQL','PostgreSQL','Redis','Docker/Kubernetes','AWS RDS/S3'],
+                bullets: [
+                  'Built a cloud-native e-commerce with Spring, Kafka, Docker, Kubernetes, and GraphQL.',
+                  'Enabled 99.95% uptime and 10M+ requests/day with GitHub Actions, ArgoCD.',
+                  'Used Kafka pipelines for 40% lower latency, 35% faster checkouts, and 25% better recommendations.',
+                  'Achieved sub-200ms API time.'
+                ],
+                url: 'https://github.com/SiddheshwarSinghNegi/Next-Gen-Intelligent-E-Commerce-Platform-Cloud-Native-AI-Enhanced-Microservices-',
+              },
+              {
+                title: 'Edge-Cloud AI Platform for Predictive Energy & Fleet Optimization',
+                stack: ['Python','AWS','Kubernetes','Time-Series Transformers','React','Grafana'],
+                bullets: [
+                  'Developed an edge-cloud platform (Python, Node.js, AWS IoT Core) for real-time EV telemetry, optimizing energy use.',
+                  'Created transformer models for maintenance, reducing failures by 45%, improving efficiency.',
+                  'Built APIs, a React + Grafana dashboard, and CI/CD pipelines for secure monitoring.'
+                ],
+                url: 'https://github.com/SiddheshwarSinghNegi/-Edge-Cloud-AI-Platform-for-Predictive-Energy-Fleet-Optimization',
+              },
+              {
+                title: 'Real-Time Multimodal Social Media Intelligence Platform',
+                stack: ['Python FastAPI','LLaMA-3 + LangChain','Kafka/Flink','AWS EKS','Redis','Angular'],
+                bullets: [
+                  'Built Python cloud-native platform (FastAPI, Kafka, Flink, AWS EKS) processing 10M+ daily events, boosting moderation by 30%, CTR by 25%.',
+                  'Integrated LLM context (LLaMA-3, LangChain), real-time analytics.',
+                  'Deployed secure APIs, observability stack, ensuring 99.9% uptime, sub-150 ms latency.'
+                ],
+                url: 'https://github.com/SiddheshwarSinghNegi/Real-Time-Multimodal-Social-Media-Intelligence-Platform',
+              },
+            ].map((p, idx) => (
+              <div key={idx} className="bg-[#0B0F1A]/80 backdrop-blur-sm border border-[#7B5CFF]/20 rounded-2xl p-8 hover:border-[#7B5CFF]/50 transition-all">
+                <h3 className="text-2xl font-bold text-[#E8ECF1] mb-3">{p.title}</h3>
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {p.stack.map(s => <span key={s} className="px-3 py-1 bg-[#7B5CFF]/20 text-[#7B5CFF] border border-[#7B5CFF]/40 rounded-full text-xs">{s}</span>)}
+                </div>
+                <ul className="list-disc pl-5 space-y-2 text-[#A7B0C0] mb-4">
+                  {p.bullets.map((b, i) => <li key={i}>{b}</li>)}
+                </ul>
+                <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[#7B5CFF] hover:text-[#00D4FF] transition-colors">
+                  <Github size={20}/> View Code
+                </a>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Skills */}
+      <section id="skills" className="py-24 bg-[#0B0F1A]">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#7B5CFF] to-[#00D4FF] text-center mb-16">Technical Skills</h2>
+          <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              { title: 'Backend', icon: Code, skills: ['Java (Spring Boot, Hibernate)', 'Python (FastAPI/Flask)', 'Node.js'] },
+              { title: 'APIs & Protocols', icon: Network, skills: ['REST', 'GraphQL', 'gRPC', 'Protobuf'] },
+              { title: 'Data & Streaming', icon: Database, skills: ['Kafka', 'PostgreSQL', 'MongoDB', 'Redis'] },
+              { title: 'ML & AI', icon: Cpu, skills: ['BERT • DeBERTa • LLaMA-3', 'PyTorch • TensorFlow', 'Ray Serve • MLflow/W&B'] },
+              { title: 'Cloud & DevOps', icon: Cloud, skills: ['AWS (EC2, RDS, S3, Lambda)', 'Docker • Kubernetes • Helm', 'GitHub Actions • ArgoCD'] },
+              { title: 'Big Data', icon: Activity, skills: ['Spark', 'Hive', 'Flink'] },
+              { title: 'Security', icon: Lock, skills: ['OAuth2/JWT', 'RBAC', 'OWASP'] },
+              { title: 'Observability', icon: Activity, skills: ['Prometheus', 'Grafana', 'ELK', 'OpenTelemetry'] },
+            ].map((g) => (
+              <div key={g.title} className="bg-[#0F1226]/80 backdrop-blur-sm border border-[#7B5CFF]/20 rounded-2xl p-6 hover:border-[#7B5CFF]/50 transition-all">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-r from-[#7B5CFF] to-[#00D4FF] flex items-center justify-center">
+                    <g.icon className="w-6 h-6 text-white" />
+                  </div>
+                  <h3 className="text-xl font-bold text-[#E8ECF1]">{g.title}</h3>
+                </div>
+                <ul className="space-y-2">
+                  {g.skills.map(s => (
+                    <li key={s} className="flex items-center gap-2 text-[#A7B0C0]">
+                      <div className="w-2 h-2 rounded-full bg-[#00D4FF]" /> {s}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Achievements */}
+      <section id="achievements" className="py-24 bg-gradient-to-b from-[#0F1226] to-[#0B0F1A]">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#7B5CFF] to-[#00D4FF] text-center mb-16">Achievements & Impact</h2>
+          <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[
+              { metric: '99.9%+', desc: 'Service uptime' , icon: Shield},
+              { metric: '10M+', desc: 'Daily events processed', icon: Zap },
+              { metric: '<50ms', desc: 'ML inference latency', icon: Clock },
+              { metric: '35%', desc: 'Latency reduction', icon: TrendingUp },
+              { metric: '50%', desc: 'Faster deployments', icon: Rocket },
+              { metric: '30%', desc: 'Cost savings', icon: DollarSign },
+            ].map((a) => (
+              <div key={a.desc} className="bg-[#0F1226]/80 backdrop-blur-sm border border-[#7B5CFF]/20 rounded-2xl p-6 text-center hover:border-[#7B5CFF]/50 transition-all">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-r from-[#7B5CFF] to-[#00D4FF] flex items-center justify-center">
+                  <a.icon className="w-8 h-8 text-white" />
+                </div>
+                <div className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#00D4FF] to-[#7B5CFF] mb-2">{a.metric}</div>
+                <p className="text-[#A7B0C0]">{a.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact */}
+      <section id="contact" className="py-24 bg-[#0B0F1A]">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#7B5CFF] to-[#00D4FF] text-center mb-12">Let's Build Something Impactful</h2>
+          <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-8">
+            <a href={`mailto:${CONTACT_INFO.email}`} className="flex items-center gap-4 p-6 rounded-lg bg-[#7B5CFF]/10 hover:bg-[#7B5CFF]/20 transition-colors">
+              <Mail className="w-12 h-12 text-[#00D4FF]" />
+              <div>
+                <p className="text-sm text-[#A7B0C0]">Email</p>
+                <p className="text-[#E8ECF1]">{CONTACT_INFO.email}</p>
+              </div>
+            </a>
+            <a href={CONTACT_INFO.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 p-6 rounded-lg bg-[#7B5CFF]/10 hover:bg-[#7B5CFF]/20 transition-colors">
+              <Linkedin className="w-12 h-12 text-[#00D4FF]" />
+              <div>
+                <p className="text-sm text-[#A7B0C0]">LinkedIn</p>
+                <p className="text-[#E8ECF1]">Connect with me</p>
+              </div>
+            </a>
+          </div>
+          <div className="text-center mt-10 text-[#A7B0C0] text-sm">
+            © {new Date().getFullYear()} Siddheshwar Singh Negi. All rights reserved.
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
+"""
+with open(os.path.join(src_dir, "Portfolio.tsx"), "w") as f:
+    f.write(portfolio_tsx)
+
+# README
+with open(os.path.join(base_dir, "README.md"), "w") as f:
+    f.write("""\
+# Siddheshwar Singh Negi — Portfolio (v2)
+
+React + Vite + TypeScript + Tailwind portfolio site.
+
+## Quickstart
+
+```bash
+npm i
+npm run dev     # http://localhost:5173
+npm run build   # production build in dist/
+npm run preview # preview the production build
