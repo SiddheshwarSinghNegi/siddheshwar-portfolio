@@ -100,9 +100,8 @@ export default function HeroSection() {
             <img
               src="/profile.jpg?v=3"
               alt="Siddheshwar Singh Negi"
-              className="relative rounded-3xl border-4 border-primary/30 shadow-2xl w-56 md:w-64 h-72 object-cover"
+              className="relative rounded-3xl border-4 border-primary/30 shadow-2xl w-64 md:w-72 h-80 md:h-96 object-cover"
               data-testid="img-profile"
-              onError={(e) => console.error('Image failed to load:', e)}
             />
           </div>
         </div>
