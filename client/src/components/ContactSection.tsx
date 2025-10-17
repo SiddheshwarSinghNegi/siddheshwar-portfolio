@@ -43,8 +43,7 @@ export default function ContactSection() {
         <div className="max-w-4xl mx-auto">
           <Card className="backdrop-blur-sm p-8" data-testid="card-contact">
             <p className="text-center text-muted-foreground mb-8 text-lg" data-testid="text-contact-intro">
-              I'm actively seeking Software Engineer roles in Backend, Full-Stack, and AI-integrated positions. Let's
-              connect and discuss how I can contribute to your team!
+              Let's connect and discuss how I can contribute to your team!
             </p>
             <div className="grid md:grid-cols-2 gap-6">
               {contactInfo.map((contact) => (

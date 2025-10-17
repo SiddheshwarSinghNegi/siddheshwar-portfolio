@@ -3,6 +3,7 @@ import HeroSection from '@/components/HeroSection';
 import AboutSection from '@/components/AboutSection';
 import ExperienceSection from '@/components/ExperienceSection';
 import ProjectsSection from '@/components/ProjectsSection';
+import ResearchSection from '@/components/ResearchSection';
 import SkillsSection from '@/components/SkillsSection';
 import ContactSection from '@/components/ContactSection';
 
@@ -14,6 +15,7 @@ export default function Portfolio() {
       <AboutSection />
       <ExperienceSection />
       <ProjectsSection />
+      <ResearchSection />
       <SkillsSection />
       <ContactSection />
       <footer className="py-8 border-t border-border" data-testid="footer-main">

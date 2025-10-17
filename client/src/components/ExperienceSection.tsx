@@ -10,10 +10,11 @@ const experiences = [
     period: 'Jul 2025 - Present',
     icon: GraduationCap,
     achievements: [
-      'Architected scalable humor/joke detection system with 150K+ samples; fine-tuned BERT & DeBERTa-v3 achieving 85-90% F1',
-      'Designed context-aware multimodal pipeline with LoRA-tuned LLMs (LLAMA-3, Mistral) enhancing sarcasm detection by 5-8% F1',
-      'Deployed streaming analytics platform with Kafka, Flink, FastAPI achieving sub-50ms inference latency',
-      'Mentored junior researchers in NLP fine-tuning and cloud-native deployment',
+      'Architected and validated a scalable humor/joke comment detection system on YouTube data with 150K+ samples; fine-tuned BERT & DeBERTa-v3 with class-imbalance handling to achieve 85-90% F1 and benchmarked against GPT-4 zero-shot baselines for robustness',
+      'Designed and implemented a next-gen, context-aware multimodal pipeline by combining comment text, video captions, reply-thread context, and timestamps, leveraging LoRA-tuned LLMs (LLAMA-3, Mistral) + Hugging Face PEFT to enhance sarcasm/irony detection by an estimated additional 5-8% F1',
+      'Deployed and tested a streaming, cloud-ready analytics platform using Kafka, Flink, FastAPI, Ray Serve, Prometheus/Grafana, and MLflow/W&B, enabling live evaluation, bias/fairness audits, and sub-50 ms inference latency for production deployment',
+      'Engineered scalable data processing pipelines using Hive and Spark to improve data availability for model training and analytics, aligning with best practices in designing and implementing robust data solutions',
+      'Mentored junior researchers in NLP fine-tuning, cloud-native deployment, and data-driven evaluation while refining development processes and automation strategies to accelerate onboarding and boost team productivity',
     ],
   },
   {
@@ -24,11 +25,12 @@ const experiences = [
     period: 'Jul 2021 - Jul 2024',
     icon: Briefcase,
     achievements: [
-      'Architected Java full-stack applications with Spring Boot serving 50K+ daily users with 99.9% uptime',
-      'Developed Python RESTful APIs (FastAPI/Flask) reducing feature rollout time by 30%',
-      'Engineered real-time event-driven microservices with Kafka processing 1M+ events/day on AWS',
-      'Implemented CI/CD with GitHub Actions delivering 50% faster deployments and 30% cost savings',
-      'Implemented enterprise security with Spring Security, OAuth2, JWT reducing vulnerabilities by 60%',
+      'Architected and deployed Java full-stack applications with Spring Boot, Hibernate, PostgreSQL, and React, serving 50K+ daily active users with 99.9% uptime while improving code maintainability by 40% through clean architecture and design patterns',
+      'Developed and integrated Python-based RESTful APIs (FastAPI/Flask) alongside Java Spring Boot microservices, reducing feature rollout time by 30% and showcasing strong object-oriented programming capabilities',
+      'Engineered and tested real-time event-driven microservices with Apache Kafka on AWS (EC2, RDS, S3), processing 1M+ events/day, reducing latency by 35% and increasing throughput by 25% to support large-scale data ingestion',
+      'Optimized and automated cloud-native pipelines containerized with Docker and Kubernetes, implementing CI/CD with GitHub Actions and AWS CloudWatch to deliver 50% faster deployments and achieve 30% infrastructure cost savings',
+      'Implemented robust enterprise-grade security measures using Spring Security, OAuth2, JWT, RBAC, and AWS Identity integrations, reducing vulnerabilities by 60% in penetration tests and ensuring adherence to OWASP standards',
+      'Implemented automated testing pipelines using JUnit and PyTest, improving release reliability and reducing bugs by 25%',
     ],
   },
 ];

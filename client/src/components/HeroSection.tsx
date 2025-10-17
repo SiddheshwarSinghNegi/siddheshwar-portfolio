@@ -93,10 +93,6 @@ export default function HeroSection() {
                 </a>
               </Button>
             </div>
-
-            <p className="text-sm text-muted-foreground" data-testid="text-job-status">
-              Open to Software Engineer roles (Backend, Full-Stack, AI-integrated).
-            </p>
           </div>
 
           <div className="relative flex justify-center md:justify-end" data-testid="container-profile-image">
