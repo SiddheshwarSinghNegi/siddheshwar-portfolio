@@ -98,10 +98,11 @@ export default function HeroSection() {
           <div className="relative flex justify-center md:justify-end" data-testid="container-profile-image">
             <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent rounded-3xl blur-2xl opacity-40" />
             <img
-              src="/profile.jpg?v=2"
+              src="/profile.jpg?v=3"
               alt="Siddheshwar Singh Negi"
-              className="relative rounded-3xl border-4 border-primary/30 shadow-2xl w-72 md:w-80 h-96 object-cover"
+              className="relative rounded-3xl border-4 border-primary/30 shadow-2xl w-56 md:w-64 h-72 object-cover"
               data-testid="img-profile"
+              onError={(e) => console.error('Image failed to load:', e)}
             />
           </div>
         </div>

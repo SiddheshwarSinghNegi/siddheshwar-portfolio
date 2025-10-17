@@ -1,6 +1,7 @@
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { BookOpen } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { BookOpen, Github } from 'lucide-react';
 
 export default function ResearchSection() {
   return (
@@ -29,7 +30,7 @@ export default function ResearchSection() {
                     </Badge>
                   ))}
                 </div>
-                <ul className="space-y-2">
+                <ul className="space-y-2 mb-4">
                   <li className="text-muted-foreground flex items-start gap-3" data-testid="text-research-point-1">
                     <span className="text-accent mt-1.5">•</span>
                     <span>
@@ -67,6 +68,18 @@ export default function ResearchSection() {
                     </span>
                   </li>
                 </ul>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="hover-elevate"
+                  data-testid="button-github-research"
+                >
+                  <a href="https://github.com/SiddheshwarSinghNegi/Analyzing-Online-Joke-Comment-Behavior" target="_blank" rel="noopener noreferrer">
+                    <Github className="w-4 h-4 mr-2" />
+                    View Research Code
+                  </a>
+                </Button>
               </div>
             </div>
           </Card>
